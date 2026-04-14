@@ -8,6 +8,7 @@ import Logging from './library/Logging';
 import UserRoutes from './routes/User';
 import RouteRoutes from './routes/Route';
 import PointRoutes from './routes/Point';
+import PlanningRoutes from './routes/Planning';
 import authRoutes from './routes/auth';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
@@ -61,6 +62,7 @@ const StartServer = () => {
     router.use('/users', UserRoutes);
     router.use('/routes', RouteRoutes);
     router.use('/points', PointRoutes);
+    router.use('/plannings', PlanningRoutes);
 
     /** Healthcheck */
     router.get('/ping', (req, res, next) => res.status(200).json({ hello: 'world' }));
@@ -68,12 +70,9 @@ const StartServer = () => {
     /** Error handling */
     router.use((req, res, next) => {
         const error = new Error('Not found');
-
         Logging.error(error);
 
-        res.status(404).json({
-            message: error.message
-        });
+        res.status(404).json({ message: error.message });
     });
 
     http.createServer(router).listen(config.server.port, () => Logging.info(`Server is running on port ${config.server.port}`));

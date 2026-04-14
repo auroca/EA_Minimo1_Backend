@@ -54,4 +54,11 @@ RouteSchema.virtual('points', {
     options: { sort: { index: 1 } }
 });
 
+RouteSchema.virtual('plannings', {
+    ref: 'Planning',
+    localField: '_id',
+    foreignField: 'routeId',
+    options: { sort: { _id: 1 } }
+});
+
 export default mongoose.model<IRouteModel>('Route', RouteSchema);

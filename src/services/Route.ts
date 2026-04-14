@@ -1,5 +1,6 @@
 import RouteModel, { IRoute } from '../models/Route';
 import PointModel from '../models/Point';
+import PlanningService from './Planning';
 
 type PaginationLimit = 10 | 25 | 50;
 
@@ -26,21 +27,18 @@ const createRoute = async (input: IRoute) => {
 };
 
 const getRoute = async (routeId: string) => {
-    return await RouteModel.findById(routeId).populate('points').exec();
+    return await RouteModel.findById(routeId).populate('points').populate('plannings').exec();
 };
 
 const getAllRoutes = async (pagination?: PaginationParams): Promise<ListResult<IRoute>> => {
     if (!pagination) {
-        return await RouteModel.find().sort({ _id: 1 }).populate('points').exec();
+        return await RouteModel.find().sort({ _id: 1 }).populate('points').populate('plannings').exec();
     }
 
     const { limit, page } = pagination;
     const skip = (page - 1) * limit;
 
-    const [data, total] = await Promise.all([
-        RouteModel.find().sort({ _id: 1 }).skip(skip).limit(limit).populate('points').exec(),
-        RouteModel.countDocuments()
-    ]);
+    const [data, total] = await Promise.all([RouteModel.find().sort({ _id: 1 }).skip(skip).limit(limit).populate('points').populate('plannings').exec(), RouteModel.countDocuments()]);
 
     return {
         data,
@@ -54,13 +52,12 @@ const getAllRoutes = async (pagination?: PaginationParams): Promise<ListResult<I
 };
 
 const updateRoute = async (routeId: string, input: Partial<IRoute>) => {
-    return await RouteModel.findByIdAndUpdate(routeId, input, { new: true })
-        .populate('points')
-        .exec();
+    return await RouteModel.findByIdAndUpdate(routeId, input, { new: true }).populate('points').populate('plannings').exec();
 };
 
 const deleteRoute = async (routeId: string) => {
     await PointModel.deleteMany({ routeId }).exec();
+    await PlanningService.deletePlanningsByRoute(routeId);
     return await RouteModel.findByIdAndDelete(routeId).exec();
 };
 

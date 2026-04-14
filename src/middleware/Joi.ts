@@ -94,5 +94,38 @@ export const Schemas = {
                 .optional(),
             index: Joi.number().integer().min(0).optional()
         }).min(1)
+    },
+
+    Planning: {
+        create: Joi.object({
+            name: Joi.string().required(),
+            routeId: Joi.string()
+                .pattern(/^[0-9a-fA-F]{24}$/)
+                .required(),
+            milestones: Joi.array()
+                .items(
+                    Joi.object({
+                        description: Joi.string().required(),
+                        status: Joi.string().valid('pending', 'completed').required()
+                    })
+                )
+                .optional()
+                .default([])
+        }),
+
+        update: Joi.object({
+            name: Joi.string().optional(),
+            routeId: Joi.string()
+                .pattern(/^[0-9a-fA-F]{24}$/)
+                .optional(),
+            milestones: Joi.array()
+                .items(
+                    Joi.object({
+                        description: Joi.string().required(),
+                        status: Joi.string().valid('pending', 'completed').required()
+                    })
+                )
+                .optional()
+        }).min(1)
     }
 };
